@@ -12,4 +12,77 @@
 //   - removeRequest(id)             DELETE /api/items/:id
 //   ทำสำเร็จแล้ว server ตอบ 204 ไม่มีเนื้อหา (ยกเว้นเพิ่ม) จึงไม่ต้อง res.json()
 
-export {};
+
+import type { Equipment } from "./types";
+
+// CP1: ดึงรายการอุปกรณ์จาก API
+export async function getItems(): Promise<Equipment[]> {
+    const res = await fetch("/api/items", {
+        method: "GET",
+    });
+
+    if (!res.ok) {
+        throw new Error(`โหลดไม่สำเร็จ (${res.status})`);
+    }
+
+    const data: Equipment[] = await res.json();
+
+    return data;
+}
+
+export async function addRequest(name: string) {
+    const res = await fetch("/api/items", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ name }),
+    });
+
+    if (!res.ok) {
+        const body = await res.json();
+        throw new Error(body.message);
+    }
+
+    return res.json();
+}
+
+// CP3: ยืมอุปกรณ์
+export async function borrowRequest(id: number, userId: string) {
+  const res = await fetch(`/api/items/${id}/borrow`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ userId }),
+  });
+
+  if (!res.ok) {
+    const body = await res.json();
+    throw new Error(body.message);
+  }
+}
+
+// CP3: คืนอุปกรณ์
+export async function returnRequest(id: number) {
+  const res = await fetch(`/api/items/${id}/return`, {
+    method: "POST",
+  });
+
+  if (!res.ok) {
+    const body = await res.json();
+    throw new Error(body.message);
+  }
+}
+
+// CP3: ลบอุปกรณ์
+export async function removeRequest(id: number) {
+  const res = await fetch(`/api/items/${id}`, {
+    method: "DELETE",
+  });
+
+  if (!res.ok) {
+    const body = await res.json();
+    throw new Error(body.message);
+  }
+}
